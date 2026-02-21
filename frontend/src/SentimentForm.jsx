@@ -10,9 +10,12 @@ export default function SentimentForm() {
     if (!text.trim()) return
     setLoading(true)
     try {
-      const res = await predict(text)
+      const username = localStorage.getItem('username')
+      const res = await predict(text, username)
       setResult(res.data)
       setText('')
+    // notify dashboards to refresh history
+    try { window.dispatchEvent(new Event('message-sent')) } catch (e) {}
     } catch (e) {
       setResult({ error: e?.response?.data?.error || e.message })
     } finally {
